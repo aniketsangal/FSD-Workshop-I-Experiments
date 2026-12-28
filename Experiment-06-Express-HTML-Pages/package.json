@@ -1,0 +1,21 @@
+{
+  "name": "exp06-express-pages",
+  "version": "1.0.0",
+  "description": "Experiment 6: Express Server Serving Multiple HTML Pages using fs",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "html",
+    "fs"
+  ],
+  "author": "Aniket Sangal",
+  "license": "ISC"
+}
