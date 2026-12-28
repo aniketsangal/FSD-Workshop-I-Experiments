@@ -1,0 +1,17 @@
+{
+  "name": "exp01-events",
+  "version": "1.0.0",
+  "description": "Experiment 1: Node.js Event-Driven Programming and Event Loop",
+  "main": "event-demo.js",
+  "scripts": {
+    "start": "node event-demo.js"
+  },
+  "keywords": [
+    "nodejs",
+    "events",
+    "event-emitter",
+    "event-loop"
+  ],
+  "author": "Aniket Sangal",
+  "license": "ISC"
+}
