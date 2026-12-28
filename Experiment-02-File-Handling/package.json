@@ -1,0 +1,18 @@
+{
+  "name": "exp02-fs",
+  "version": "1.0.0",
+  "description": "Experiment 2: File and Directory CRUD Operations Using the Node.js fs Module",
+  "main": "file-crud.js",
+  "scripts": {
+    "start": "node file-crud.js",
+    "dir": "node dir-crud.js"
+  },
+  "keywords": [
+    "nodejs",
+    "fs",
+    "crud",
+    "file-handling"
+  ],
+  "author": "Aniket Sangal",
+  "license": "ISC"
+}
