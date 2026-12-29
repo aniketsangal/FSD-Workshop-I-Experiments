@@ -1,41 +1,25 @@
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
-).replace(/\/$/, '');
-
-async function parseResponse(response) {
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(data.error || `Request failed with status ${response.status}`);
-  }
-  return data;
-}
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
 
 export async function getStudents() {
-  const response = await fetch(`${API_BASE_URL}/api/students`);
-  return parseResponse(response);
+  const res = await fetch(`${API_BASE}/api/students`);
+  if (!res.ok) throw new Error('Failed to fetch students');
+  return res.json();
 }
 
-export async function createStudent(student) {
-  const response = await fetch(`${API_BASE_URL}/api/students`, {
+export async function addStudent(student) {
+  const res = await fetch(`${API_BASE}/api/students`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(student),
+    body: JSON.stringify(student)
   });
-  return parseResponse(response);
-}
-
-export async function updateStudent(id, student) {
-  const response = await fetch(`${API_BASE_URL}/api/students/${id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(student),
-  });
-  return parseResponse(response);
+  if (!res.ok) throw new Error('Failed to add student');
+  return res.json();
 }
 
 export async function deleteStudent(id) {
-  const response = await fetch(`${API_BASE_URL}/api/students/${id}`, {
-    method: 'DELETE',
+  const res = await fetch(`${API_BASE}/api/students/${id}`, {
+    method: 'DELETE'
   });
-  return parseResponse(response);
+  if (!res.ok) throw new Error('Failed to delete student');
+  return res.json();
 }

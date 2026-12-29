@@ -1,40 +1,40 @@
-# Experiment 5: Implementing GET, POST, PUT and DELETE Routes in Node.js
+# Experiment 05: Implementing GET, POST, PUT and DELETE Routes in Node.js
 
 ## Aim
-To implement HTTP routes handling `GET`, `POST`, `PUT`, and `DELETE` requests using the built-in Node.js `http` module with in-memory JSON CRUD operations.
-
-## Objectives
-- Identify common HTTP methods and their purposes.
-- Read, parse, and validate JSON request bodies.
-- Implement in-memory CRUD routing with appropriate HTTP status codes (`200`, `201`, `400`, `404`).
-
-## Files
-- `server.js` — Built-in HTTP server implementing `/students` CRUD endpoints.
-- `package.json` — Node.js project manifest.
+Create in-memory CRUD routes for `GET`, `POST`, `PUT`, and `DELETE` requests using the built-in Node.js `http` module.
 
 ## Steps to Run
 ```bash
 cd Experiment-05-CRUD-Routes
 node server.js
 ```
-
-## API Endpoints
-
-| Method | Endpoint | Body (JSON) | Success Status |
-| :--- | :--- | :--- | :---: |
-| `GET` | `/students` | — | `200 OK` |
-| `POST` | `/students` | `{ "name": "Diya", "age": 21 }` | `201 Created` |
-| `PUT` | `/students/:id` | `{ "name": "Diya Sharma", "age": 22 }` | `200 OK` |
-| `DELETE` | `/students/:id` | — | `200 OK` |
-
-> **Note:** Records are stored in memory and reset whenever the server restarts. Replace `:id` with the numeric `id` returned by `POST /students`.
+Test with `curl` (or an equivalent API client):
+- `GET http://localhost:3000/students`
+- `POST http://localhost:3000/students` with JSON `{"name":"Diya","age":21}`
+- `PUT http://localhost:3000/students/{id}` with JSON `{"name":"Diya Sharma","age":22}`
+- `DELETE http://localhost:3000/students/{id}`
 
 ## Result
-Successfully implemented `GET`, `POST`, `PUT`, and `DELETE` routes in pure Node.js with JSON parsing, input validation, and proper status codes (`200`, `201`, `400`, `404`).
+Observed HTTP responses using `curl.exe -i` against `http://localhost:3000/students`:
 
-## Screenshots
-Save Postman screenshots in `../output/`:
-- `Experiment-05-GET.png`
-- `Experiment-05-POST.png`
-- `Experiment-05-PUT.png`
-- `Experiment-05-DELETE.png`
+1. **`GET /students`** (`200 OK`) — `output/Experiment-05-GET.png`:
+   ```json
+   [{"id":1,"name":"Aarav","age":20}]
+   ```
+2. **`POST /students`** (`201 Created`) — `output/Experiment-05-POST.png`:
+   ```json
+   {"id":1798370955805,"name":"Diya","age":21}
+   ```
+3. **`PUT /students/1798370955805`** — `output/Experiment-05-PUT.png`:
+   - Valid payload `{"name":"Diya Sharma","age":22}` (`200 OK`):
+     ```json
+     {"id":1798370955805,"name":"Diya Sharma","age":22}
+     ```
+   - Invalid payload `{"age":"twenty"}` (`400 Bad Request`):
+     ```json
+     {"error":"age must be a valid number"}
+     ```
+4. **`DELETE /students/1798370955805`** (`200 OK`) — `output/Experiment-05-DELETE.png`:
+   ```json
+   {"message":"Student deleted"}
+   ```

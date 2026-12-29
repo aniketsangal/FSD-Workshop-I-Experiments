@@ -1,37 +1,35 @@
-# Experiment 8: MongoDB CRUD Operations Using `mongosh`
+# Experiment 08: MongoDB CRUD Operations Using mongosh
 
 ## Aim
-To perform Create, Read, Update, and Delete (CRUD) operations on `studentDB.students` using `mongosh`: insert five student records, find students older than 20 (`$gt`), update a student's age using `$set`, and delete one student.
-
-## Objectives
-- Insert multiple documents with `insertMany()`.
-- Retrieve records using comparison operator `$gt`.
-- Update a specific field using `updateOne()` with `$set`.
-- Delete a selected document using `deleteOne()`.
-
-## Files
-- `crud-operations.js` — Repeatable `mongosh` script executing all CRUD steps and printing verification outputs.
+On `studentDB.students`, insert five student records, find students older than 20 using `$gt`, update a student's age using `$set`, and delete one student.
 
 ## Steps to Run
-With local MongoDB running:
-```bash
-cd Experiment-08-Mongosh-CRUD
-mongosh "mongodb://127.0.0.1:27017" --file crud-operations.js
-```
-Or with MongoDB Atlas:
-```bash
-mongosh "<YOUR_ATLAS_URI>" --file crud-operations.js
-```
-
-## Expected Output Summary
-- `insertMany()` inserts 5 documents (`CSE101`–`CSE105`).
-- `db.students.find({ age: { $gt: 20 } })` returns `Diya` (21), `Kabir` (22), and `Rohan` (23).
-- `updateOne({ rollNo: "CSE102" }, { $set: { age: 22 } })` reports `matchedCount: 1, modifiedCount: 1`.
-- `deleteOne({ rollNo: "CSE104" })` reports `deletedCount: 1`.
-- Final `find()` returns 4 remaining student documents.
+Run the commands in `crud-operations.js` inside `mongosh`.
 
 ## Result
-Successfully performed multi-document insertion, conditional querying (`$gt`), field updates (`$set`), and single-document deletion in MongoDB using `mongosh`.
+Observed `mongosh` output on `studentDB.students`:
 
-## Screenshot
-Save the `mongosh` terminal output screenshot as `../output/Experiment-08.png`.
+```text
+--- insertMany (5 students) ---
+{"acknowledged":true,"insertedIds":{"0":"6b30f839b13eda5063dfa655","1":"6b30f839b13eda5063dfa656","2":"6b30f839b13eda5063dfa657","3":"6b30f839b13eda5063dfa658","4":"6b30f839b13eda5063dfa659"}}
+
+--- Students older than 20 ($gt: 20) ---
+{"rollNo":"CSE103","name":"Kabir","age":22,"branch":"IT"}
+{"rollNo":"CSE105","name":"Rohan","age":23,"branch":"IT"}
+
+--- updateOne CSE102 age -> 22 ($set) ---
+{"acknowledged":true,"insertedId":null,"matchedCount":1,"modifiedCount":1,"upsertedCount":0}
+{"rollNo":"CSE102","name":"Diya","age":22,"branch":"CSE"}
+
+--- deleteOne CSE101 ---
+{"acknowledged":true,"deletedCount":1}
+
+--- Remaining students ---
+{"rollNo":"CSE001","name":"Aarav Sharma","age":20,"branch":"CSE"}
+{"rollNo":"CSE102","name":"Diya","age":22,"branch":"CSE"}
+{"rollNo":"CSE103","name":"Kabir","age":22,"branch":"IT"}
+{"rollNo":"CSE104","name":"Meera","age":20,"branch":"ECE"}
+{"rollNo":"CSE105","name":"Rohan","age":23,"branch":"IT"}
+```
+
+Screenshot saved to `output/Experiment-08.png`.

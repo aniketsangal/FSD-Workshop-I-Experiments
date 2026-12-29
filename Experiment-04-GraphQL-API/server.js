@@ -1,16 +1,12 @@
 import express from 'express';
-import { graphqlHTTP } from 'express-graphql';
 import { buildSchema } from 'graphql';
+import { graphqlHTTP } from 'express-graphql';
 
-const PORT = process.env.PORT || 4000;
-
-// Sample student records
 const students = [
   { id: '1', name: 'Aarav', age: 20, branch: 'CSE' },
-  { id: '2', name: 'Diya', age: 21, branch: 'IT' },
+  { id: '2', name: 'Diya', age: 21, branch: 'IT' }
 ];
 
-// GraphQL schema definition
 const schema = buildSchema(`
   type Student {
     id: ID!
@@ -20,32 +16,25 @@ const schema = buildSchema(`
   }
 
   type Query {
-    students: [Student!]!
+    students: [Student]
     student(id: ID!): Student
   }
 `);
 
-// Root resolvers
 const root = {
   students: () => students,
-  student: ({ id }) => students.find((s) => s.id === id) || null,
+  student: ({ id }) => students.find((s) => s.id === id)
 };
 
 const app = express();
 
-app.use(
-  '/graphql',
-  graphqlHTTP({
-    schema,
-    rootValue: root,
-    graphiql: true,
-  })
-);
+app.use('/graphql', graphqlHTTP({
+  schema,
+  rootValue: root,
+  graphiql: true
+}));
 
-app.get('/', (req, res) => {
-  res.redirect('/graphql');
-});
-
+const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
   console.log(`GraphQL server running at http://localhost:${PORT}/graphql`);
 });

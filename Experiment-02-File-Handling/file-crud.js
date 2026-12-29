@@ -1,47 +1,31 @@
-const fs = require('fs/promises');
-const path = require('path');
+const fs = require('fs').promises;
+const fileName = 'notes.txt';
 
-const filePath = path.join(__dirname, 'notes.txt');
-
-async function runFileCRUD() {
+async function performFileCRUD() {
   try {
     // CREATE
-    await fs.writeFile(filePath, 'FSD Workshop-I', 'utf-8');
+    await fs.writeFile(fileName, 'FSD Workshop-I\n', 'utf8');
     console.log('File created.');
 
-    // READ (original)
-    const originalContent = await fs.readFile(filePath, 'utf-8');
+    // READ (Original)
+    const original = await fs.readFile(fileName, 'utf8');
     console.log('Original content:');
-    console.log(originalContent);
+    console.log(original.trim());
 
-    // UPDATE (append)
-    await fs.appendFile(
-      filePath,
-      '\nLearning Node.js file system module.',
-      'utf-8'
-    );
+    // UPDATE (Append)
+    await fs.appendFile(fileName, 'Learning Node.js file system module.\n', 'utf8');
 
-    // READ (updated)
-    const updatedContent = await fs.readFile(filePath, 'utf-8');
-    console.log('\nUpdated content:');
-    console.log(updatedContent);
+    // READ (Updated)
+    const updated = await fs.readFile(fileName, 'utf8');
+    console.log('Updated content:');
+    console.log(updated.trim());
 
     // DELETE
-    await fs.unlink(filePath);
-    console.log('\nFile deleted.');
-
-    // VERIFY deletion
-    try {
-      await fs.access(filePath);
-      console.log('\nVerification: notes.txt still exists.');
-    } catch {
-      console.log(
-        '\nVerification: notes.txt is no longer present after the program completes.'
-      );
-    }
-  } catch (error) {
-    console.error('File operation failed:', error.message);
+    await fs.unlink(fileName);
+    console.log('File deleted.');
+  } catch (err) {
+    console.error('File operation error:', err.message);
   }
 }
 
-runFileCRUD();
+performFileCRUD();

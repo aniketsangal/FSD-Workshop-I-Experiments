@@ -1,95 +1,43 @@
 # Experiment 12: Student Management System Using MERN, Docker and Render (Value Added)
 
 ## Aim
-To build a full-stack Student Management System using React (Vite), Express.js, and MongoDB (Mongoose), containerize both frontend and backend with Docker, and configure deployment on Render.
+Build a Student Management System using React (Vite), Express, and MongoDB, containerize the backend with Docker, and deploy on Render.
 
-## Objectives
-- Design a full-stack application with separate `frontend/` and `backend/` layers.
-- Build React components to list, add, edit, and delete student records.
-- Integrate React with Express REST APIs using `fetch()` and `import.meta.env.VITE_API_BASE_URL`.
-- Containerize the stack with Docker and prepare Render deployment configuration (`render.yaml`).
-
-## Structure
-```text
-Experiment-12-MERN-Student-System/
-|-- backend/
-|   |-- models/Student.js
-|   |-- server.js
-|   |-- Dockerfile
-|   |-- .dockerignore
-|   |-- .env.example
-|   `-- package.json
-|-- frontend/
-|   |-- src/
-|   |   |-- components/StudentForm.jsx
-|   |   |-- components/StudentList.jsx
-|   |   |-- services/studentService.js
-|   |   |-- App.jsx
-|   |   |-- index.css
-|   |   `-- main.jsx
-|   |-- Dockerfile
-|   |-- .dockerignore
-|   |-- .env.example
-|   |-- nginx.conf
-|   |-- index.html
-|   |-- vite.config.js
-|   `-- package.json
-|-- docker-compose.yml
-|-- render.yaml
-`-- README.md
-```
-
-## Run Locally (Two Terminals)
-
-### 1. Backend
+## Steps to Run Locally
+**Backend:**
 ```bash
 cd Experiment-12-MERN-Student-System/backend
 npm install
-cp .env.example .env   # set MONGODB_URI (local or Atlas)
-npm run dev
+cp .env.example .env
+npm start
 ```
-Runs at `http://localhost:5000` (health check: `GET /health` → `{ "status": "ok" }`).
-
-### 2. Frontend
+**Frontend:**
 ```bash
 cd Experiment-12-MERN-Student-System/frontend
 npm install
-cp .env.example .env   # VITE_API_BASE_URL=http://localhost:5000
+cp .env.example .env
 npm run dev
 ```
-Runs at `http://localhost:5173`.
-
-## Run with Docker Compose
-```bash
-cd Experiment-12-MERN-Student-System
-docker compose up --build
-```
-- Frontend: `http://localhost:8080`
-- Backend API: `http://localhost:5000/api/students`
-- Health Check: `http://localhost:5000/health`
-
-## Deploy on Render
-1. Push this repository to GitHub.
-2. In Render, choose **New → Blueprint** and select this repository (`render.yaml` defines `sms-backend` and `sms-frontend`).
-3. Set environment variables in the Render dashboard:
-   - **`sms-backend`**: `MONGODB_URI` (your MongoDB Atlas URI), `CLIENT_ORIGIN` (your deployed frontend URL), `PORT=5000`.
-   - **`sms-frontend`**: `VITE_API_BASE_URL` (your deployed backend URL).
-4. Trigger a deploy and verify adding, editing, and deleting students persists across page refreshes.
-
-> **Security Note:** Never place secrets inside `VITE_*` variables because Vite embeds them in the client bundle.
-
-## API Endpoints
-
-| Method | Endpoint | Status |
-| :--- | :--- | :---: |
-| `GET` | `/health` | `200 OK` |
-| `GET` | `/api/students` | `200 OK` |
-| `POST` | `/api/students` | `201 Created` |
-| `PUT` | `/api/students/:id` | `200 OK` |
-| `DELETE` | `/api/students/:id` | `200 OK` |
 
 ## Result
-Successfully developed a containerized full-stack MERN Student Management System with full CRUD operations, Dockerfiles, Docker Compose orchestration, and Render deployment configuration.
+Deployed and verified end-to-end on **Render (Free tier)** + **MongoDB Atlas (`Cluster0`, M0 Free)**, as well as locally:
 
-## Screenshot
-Save screenshots of the running Student Management System UI and backend `/health` + API verification as `../output/Experiment-12.png`.
+### Live Deployment
+- **Frontend App (UI):** https://fsd-student-management-frontend.onrender.com (Static Site, Free)
+  - Build command: `npm install && npm run build` | Publish directory: `dist`
+  - Environment variable: `VITE_API_BASE_URL=https://fsd-student-api-backend.onrender.com`
+- **Backend API (Docker, Free):** https://fsd-student-api-backend.onrender.com
+  - Environment variables: `MONGODB_URI` (Atlas `studentDB`), `CLIENT_ORIGIN=https://fsd-student-management-frontend.onrender.com`
+  - Logs confirmed: `MongoDB connected`, `Backend running on port 10000`, `Your service is live`.
+  - **Health Check:** https://fsd-student-api-backend.onrender.com/health → `200 OK` (`{"status":"ok"}`)
+  - **Students API:** https://fsd-student-api-backend.onrender.com/api/students → `200 OK` (JSON list from MongoDB Atlas)
+  - *Note: Visiting the backend root `/` directly returns Express's default `Cannot GET /` because only `/health` and `/api/students` routes are defined—use the frontend URL above for the UI.*
+- **End-to-End Persistence Test (Live):**
+  - **Add & View:** Added student `ECE120 - Priya Nair (21) - ECE` through the deployed frontend form, refreshed `https://fsd-student-management-frontend.onrender.com`, and confirmed it persisted from MongoDB Atlas (`GET /api/students` → `200 OK`, no CORS errors).
+  - **Delete:** Added temporary student `TMP999 - Temp Delete Test (20) - ECE`, refreshed to confirm it persisted alongside `ECE120`, clicked **Delete** on `TMP999` (status message: `Student deleted`), refreshed again, and confirmed `TMP999` remained deleted while `ECE120 - Priya Nair (21) - ECE` stayed intact.
+  - Genuine browser screenshot saved to `output/Experiment-12.png`.
+
+### Local & Docker Build Verification
+- Backend Docker image build from `backend/`: `docker build -t sms-backend .` → `sms-backend:latest` (`228MB`, `node:20-alpine`, `npm ci --omit=dev`).
+- Frontend production build: `npm run build` (`dist/index.html`, `dist/assets/index-CeZ8kuyt.js` built in `1.23s`).
+- Verified locally against local MongoDB (`mongodb://127.0.0.1:27017/studentDB`), adding and deleting test record `ECE120` cleanly.

@@ -1,20 +1,20 @@
 const EventEmitter = require('events');
 
-// 1. Custom EventEmitter for "greet" and "exit" events
-const customEmitter = new EventEmitter();
+// 1. Custom EventEmitter for greet and exit events
+const emitter = new EventEmitter();
 
-customEmitter.on('greet', (name) => {
+emitter.on('greet', (name) => {
   console.log(`Hello, ${name}!`);
 });
 
-customEmitter.on('exit', (code) => {
+emitter.on('exit', (code) => {
   console.log(`Exit event received with code ${code}.`);
 });
 
-customEmitter.emit('greet', 'Student');
-customEmitter.emit('exit', 0);
+emitter.emit('greet', 'Student');
+emitter.emit('exit', 0);
 
-// 2. Simulate DOM-like event handling using EventEmitter
+// 2. DOM-like event handling using EventEmitter
 const button = new EventEmitter();
 
 button.on('click', () => {
@@ -27,8 +27,12 @@ button.on('click', () => {
 
 button.emit('click');
 
-// 3. Visualize the Node.js Event Loop execution order
+// 3. Visualizing the Node.js Event Loop
 console.log('1. Synchronous start');
+
+process.nextTick(() => {
+  console.log('2. process.nextTick callback');
+});
 
 setTimeout(() => {
   console.log('3. setTimeout callback');
@@ -36,10 +40,6 @@ setTimeout(() => {
 
 setImmediate(() => {
   console.log('4. setImmediate callback');
-});
-
-process.nextTick(() => {
-  console.log('2. process.nextTick callback');
 });
 
 console.log('5. Synchronous end');

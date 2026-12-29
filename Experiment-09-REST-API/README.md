@@ -1,52 +1,40 @@
-# Experiment 9: Developing a REST API Using Express and MongoDB
+# Experiment 09: Developing a REST API Using Express and MongoDB
 
 ## Aim
-To build a RESTful CRUD API for managing student records using Express.js, Mongoose, and MongoDB with environment variables (`dotenv`) and proper error handling.
-
-## Objectives
-- Connect an Express application to MongoDB using Mongoose.
-- Define a validated Mongoose schema and model (`Student`).
-- Implement `POST /students`, `GET /students`, `PUT /students/:id`, and `DELETE /students/:id`.
-- Handle invalid IDs (`400`), validation errors (`400`), duplicates (`409`), and missing records (`404`).
-
-## Files
-- `server.js` — Express application, MongoDB connection, and REST API routes.
-- `models/Student.js` — Mongoose `Student` schema and model.
-- `.env.example` — Environment variable template (`PORT`, `MONGODB_URI`).
-- `package.json` — ES module project manifest.
-- `package-lock.json` — Locked dependency versions.
+Create a REST API using Express and MongoDB (Mongoose) with `POST /students`, `GET /students`, `PUT /students/:id`, and `DELETE /students/:id`.
 
 ## Steps to Run
-1. Install dependencies:
-   ```bash
-   cd Experiment-09-REST-API
-   npm install
-   ```
-2. Copy `.env.example` to `.env` and configure `MONGODB_URI` (local MongoDB or Atlas URI). **Do not commit `.env`.**
-   ```bash
-   cp .env.example .env
-   ```
-3. Start the server:
-   ```bash
-   npm start
-   ```
+```bash
+cd Experiment-09-REST-API
+npm install
+cp .env.example .env
+node server.js
+```
 
-## API Endpoints
-
-| Method | Endpoint | Sample Body | Status |
-| :--- | :--- | :--- | :---: |
-| `GET` | `/` | — | `200 OK` |
-| `POST` | `/students` | `{ "rollNo": "CSE201", "name": "Anaya", "age": 20, "branch": "CSE" }` | `201 Created` |
-| `GET` | `/students` | — | `200 OK` |
-| `PUT` | `/students/:id` | `{ "age": 21 }` | `200 OK` |
-| `DELETE` | `/students/:id` | — | `200 OK` |
+## Endpoints
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/students` | Create a student |
+| GET | `/students` | Get all students |
+| PUT | `/students/:id` | Update a student |
+| DELETE | `/students/:id` | Delete a student |
 
 ## Result
-Successfully developed a MongoDB-backed Express REST API with Mongoose schema validation, environment-based configuration, and structured HTTP status codes.
+Observed REST API responses using `curl.exe -i` against local MongoDB (`mongodb://127.0.0.1:27017/studentDB`) on port `3000`:
 
-## Screenshots
-Save Postman screenshots in `../output/`:
-- `Experiment-09-POST.png`
-- `Experiment-09-GET.png`
-- `Experiment-09-PUT.png`
-- `Experiment-09-DELETE.png`
+1. **`POST /students`** (`201 Created`) — `output/Experiment-09-POST.png`:
+   ```json
+   {"rollNo":"ECE099","name":"Ananya Verma","age":20,"branch":"ECE","_id":"6b30f87fc67df6c089317c07","createdAt":"2026-12-27T11:37:35.364Z","updatedAt":"2026-12-27T11:37:35.364Z","__v":0}
+   ```
+2. **`GET /students`** (`200 OK`) — `output/Experiment-09-GET.png`:
+   Returned 6 student documents from `studentDB.students` (including the newly created `ECE099` record).
+3. **`PUT /students/6b30f87fc67df6c089317c07`** (`200 OK`) — `output/Experiment-09-PUT.png`:
+   ```json
+   {"_id":"6b30f87fc67df6c089317c07","rollNo":"ECE099","name":"Ananya Verma","age":21,"branch":"ECE","createdAt":"2026-12-27T11:37:35.364Z","updatedAt":"2026-12-27T11:37:39.582Z","__v":0}
+   ```
+4. **`DELETE /students/6b30f87fc67df6c089317c07`** (`200 OK`) — `output/Experiment-09-DELETE.png`:
+   ```json
+   {"message":"Student deleted"}
+   ```
+
+`.env` was created locally from `.env.example` and excluded from Git via `.gitignore`.

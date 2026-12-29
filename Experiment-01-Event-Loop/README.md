@@ -1,28 +1,17 @@
-# Experiment 1: Node.js Event-Driven Programming and Event Loop
+# Experiment 01: Node.js Event-Driven Programming and Event Loop
 
 ## Aim
-To create a custom `EventEmitter` that triggers `greet` and `exit` events, simulate DOM-like event handling in Node.js using the `events` module, and visualize the event loop using `setTimeout()`, `setImmediate()`, and `process.nextTick()`.
-
-## Objectives
-- Explain event-driven programming and event emitters.
-- Register and invoke custom event listeners.
-- Distinguish synchronous code, `process.nextTick`, timers (`setTimeout`), and immediate (`setImmediate`) callbacks.
-
-## Files
-- `event-demo.js` — Demonstrates custom events, DOM-like `click` listeners, and event loop scheduling.
-- `package.json` — Node.js project manifest.
+Create a custom `EventEmitter` that triggers `greet` and `exit` events, simulate DOM-like event handling in Node.js using the `events` module, and visualize the event loop using `setTimeout()`, `setImmediate()`, and `process.nextTick()`.
 
 ## Steps to Run
 ```bash
 cd Experiment-01-Event-Loop
 node event-demo.js
 ```
-Or using npm:
-```bash
-npm start
-```
 
-## Expected Output
+## Result
+Observed output from running `node event-demo.js` (Node.js v26.3.0):
+
 ```text
 Hello, Student!
 Exit event received with code 0.
@@ -35,10 +24,6 @@ Listener 2: update interface
 4. setImmediate callback
 ```
 
-> **Note:** When scheduled from the main module, the relative order of `setTimeout(..., 0)` and `setImmediate()` may vary between runs.
+The custom `EventEmitter` fired both `greet` and `exit` events, the DOM-like `button` emitter invoked both `click` listeners in registration order, synchronous logs ran first, `process.nextTick` ran before the macrotask callbacks, and `setTimeout(..., 0)` executed before `setImmediate` in the captured run (note: from the main module, the order between `setTimeout(..., 0)` and `setImmediate` is non-deterministic in Node.js—in an earlier run `setImmediate` printed before `setTimeout`).
 
-## Result
-Successfully demonstrated custom event emission with `EventEmitter`, simulated DOM-like multiple click listeners, and observed the execution order of synchronous code, `process.nextTick()`, `setTimeout()`, and `setImmediate()` in the Node.js event loop.
-
-## Screenshot
-Save the terminal output screenshot as `../output/Experiment-01.png`.
+Screenshot saved to `output/Experiment-01.png`.

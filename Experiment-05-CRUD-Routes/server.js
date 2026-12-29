@@ -1,123 +1,87 @@
 const http = require('http');
 
-const PORT = process.env.PORT || 3000;
+let students = [
+  { id: 1, name: 'Aarav', age: 20 }
+];
 
-// In-memory student records (reset when server stops)
-let students = [{ id: 1, name: 'Aarav', age: 20 }];
-
-function sendJson(res, statusCode, payload) {
-  res.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
+const sendJSON = (res, statusCode, payload) => {
+  res.writeHead(statusCode, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify(payload));
-}
+};
 
-function readJsonBody(req) {
-  return new Promise((resolve, reject) => {
-    let raw = '';
-    req.on('data', (chunk) => {
-      raw += chunk;
-    });
-    req.on('end', () => {
-      if (!raw.trim()) {
-        return reject(new Error('Request body is empty'));
-      }
-      try {
-        resolve(JSON.parse(raw));
-      } catch {
-        reject(new Error('Invalid JSON payload'));
-      }
-    });
-    req.on('error', reject);
-  });
-}
-
-const server = http.createServer(async (req, res) => {
-  const method = req.method;
-  const pathname = new URL(req.url, `http://localhost:${PORT}`).pathname;
-
-  // GET /students
-  if (method === 'GET' && pathname === '/students') {
-    return sendJson(res, 200, students);
-  }
-
-  // POST /students
-  if (method === 'POST' && pathname === '/students') {
+const readBody = (req) => new Promise((resolve, reject) => {
+  let body = '';
+  req.on('data', (chunk) => { body += chunk; });
+  req.on('end', () => {
     try {
-      const body = await readJsonBody(req);
-      if (
-        typeof body.name !== 'string' ||
-        !body.name.trim() ||
-        typeof body.age !== 'number' ||
-        Number.isNaN(body.age) ||
-        body.age <= 0
-      ) {
-        return sendJson(res, 400, {
-          error: 'Please provide a valid name (string) and age (positive number)',
-        });
-      }
-
-      const newStudent = {
-        id: Date.now(),
-        name: body.name.trim(),
-        age: body.age,
-      };
-      students.push(newStudent);
-      return sendJson(res, 201, newStudent);
-    } catch (error) {
-      return sendJson(res, 400, { error: error.message });
+      resolve(body ? JSON.parse(body) : {});
+    } catch {
+      reject(new Error('Invalid JSON'));
     }
-  }
-
-  // Match /students/:id
-  const idMatch = pathname.match(/^\/students\/(\d+)$/);
-  if (idMatch) {
-    const id = Number(idMatch[1]);
-    const index = students.findIndex((s) => s.id === id);
-
-    // PUT /students/:id
-    if (method === 'PUT') {
-      if (index === -1) {
-        return sendJson(res, 404, { error: 'Student not found' });
-      }
-      try {
-        const body = await readJsonBody(req);
-        if (
-          body.name !== undefined &&
-          (typeof body.name !== 'string' || !body.name.trim())
-        ) {
-          return sendJson(res, 400, { error: 'Invalid name' });
-        }
-        if (
-          body.age !== undefined &&
-          (typeof body.age !== 'number' || Number.isNaN(body.age) || body.age <= 0)
-        ) {
-          return sendJson(res, 400, { error: 'Invalid age' });
-        }
-
-        students[index] = {
-          ...students[index],
-          ...(body.name !== undefined ? { name: body.name.trim() } : {}),
-          ...(body.age !== undefined ? { age: body.age } : {}),
-        };
-        return sendJson(res, 200, students[index]);
-      } catch (error) {
-        return sendJson(res, 400, { error: error.message });
-      }
-    }
-
-    // DELETE /students/:id
-    if (method === 'DELETE') {
-      if (index === -1) {
-        return sendJson(res, 404, { error: 'Student not found' });
-      }
-      students.splice(index, 1);
-      return sendJson(res, 200, { message: 'Student deleted' });
-    }
-  }
-
-  // Fallback for unrecognized routes
-  return sendJson(res, 404, { error: 'Route not found' });
+  });
 });
 
+const server = http.createServer(async (req, res) => {
+  const { method, url } = req;
+
+  if (method === 'GET' && url === '/students') {
+    return sendJSON(res, 200, students);
+  }
+
+  if (method === 'POST' && url === '/students') {
+    try {
+      const data = await readBody(req);
+      if (!data.name || typeof data.name !== 'string' || typeof data.age !== 'number' || Number.isNaN(data.age)) {
+        return sendJSON(res, 400, { error: 'Valid name (string) and numeric age are required' });
+      }
+      const newStudent = { id: Date.now(), name: data.name.trim(), age: data.age };
+      students.push(newStudent);
+      return sendJSON(res, 201, newStudent);
+    } catch (err) {
+      return sendJSON(res, 400, { error: err.message });
+    }
+  }
+
+  const match = url.match(/^\/students\/(\d+)$/);
+  if (match) {
+    const id = Number(match[1]);
+    const index = students.findIndex((s) => s.id === id);
+
+    if (method === 'PUT') {
+      if (index === -1) return sendJSON(res, 404, { error: 'Student not found' });
+      try {
+        const data = await readBody(req);
+        if (data.name !== undefined && (typeof data.name !== 'string' || !data.name.trim())) {
+          return sendJSON(res, 400, { error: 'name must be a non-empty string' });
+        }
+        if (data.age !== undefined && (typeof data.age !== 'number' || Number.isNaN(data.age))) {
+          return sendJSON(res, 400, { error: 'age must be a valid number' });
+        }
+        if (data.name === undefined && data.age === undefined) {
+          return sendJSON(res, 400, { error: 'Provide name and/or age to update' });
+        }
+        students[index] = {
+          ...students[index],
+          ...(data.name !== undefined && { name: data.name.trim() }),
+          ...(data.age !== undefined && { age: data.age })
+        };
+        return sendJSON(res, 200, students[index]);
+      } catch (err) {
+        return sendJSON(res, 400, { error: err.message });
+      }
+    }
+
+    if (method === 'DELETE') {
+      if (index === -1) return sendJSON(res, 404, { error: 'Student not found' });
+      students.splice(index, 1);
+      return sendJSON(res, 200, { message: 'Student deleted' });
+    }
+  }
+
+  return sendJSON(res, 404, { error: 'Route not found' });
+});
+
+const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   console.log(`CRUD routing server running at http://localhost:${PORT}`);
 });

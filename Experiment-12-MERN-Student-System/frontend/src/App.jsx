@@ -1,111 +1,66 @@
-import { useEffect, useState, useCallback } from 'react';
-import StudentForm from './components/StudentForm.jsx';
-import StudentList from './components/StudentList.jsx';
-import {
-  getStudents,
-  createStudent,
-  updateStudent,
-  deleteStudent,
-} from './services/studentService.js';
+import { useEffect, useState } from 'react';
+import { getStudents, addStudent, deleteStudent } from './services/studentService.js';
 
-function App() {
+export default function App() {
   const [students, setStudents] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [editingStudent, setEditingStudent] = useState(null);
+  const [form, setForm] = useState({ rollNo: '', name: '', age: '', branch: '' });
   const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
 
-  const loadStudents = useCallback(async () => {
+  const loadStudents = async () => {
     try {
-      setLoading(true);
       const data = await getStudents();
       setStudents(data);
-      setError('');
     } catch (err) {
-      setError(err.message || 'Unable to fetch students.');
-    } finally {
-      setLoading(false);
+      setMessage(err.message);
     }
-  }, []);
+  };
 
   useEffect(() => {
     loadStudents();
-  }, [loadStudents]);
+  }, []);
 
-  async function handleSaveStudent(payload) {
-    setSubmitting(true);
-    setMessage('');
-    setError('');
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     try {
-      if (editingStudent) {
-        await updateStudent(editingStudent._id, payload);
-        setMessage('Student updated');
-        setEditingStudent(null);
-      } else {
-        await createStudent(payload);
-        setMessage('Student added');
-      }
-      await loadStudents();
-      return true;
+      await addStudent({ ...form, age: Number(form.age) });
+      setForm({ rollNo: '', name: '', age: '', branch: '' });
+      setMessage('Student added');
+      loadStudents();
     } catch (err) {
-      setError(err.message || 'Failed to save student.');
-      return false;
-    } finally {
-      setSubmitting(false);
+      setMessage(err.message);
     }
-  }
+  };
 
-  async function handleDeleteStudent(id) {
-    setMessage('');
-    setError('');
+  const handleDelete = async (id) => {
     try {
       await deleteStudent(id);
-      if (editingStudent?._id === id) {
-        setEditingStudent(null);
-      }
       setMessage('Student deleted');
-      await loadStudents();
+      loadStudents();
     } catch (err) {
-      setError(err.message || 'Failed to delete student.');
+      setMessage(err.message);
     }
-  }
+  };
 
   return (
-    <main className="container">
-      <header className="page-header">
-        <h1>Student Management System</h1>
-        <p>FSD Workshop-I (25VA351) — MERN Stack, Docker &amp; Render</p>
-      </header>
-
-      <section className="card">
-        <h2>{editingStudent ? 'Edit Student' : 'Add Student'}</h2>
-        <StudentForm
-          onSubmit={handleSaveStudent}
-          editingStudent={editingStudent}
-          onCancelEdit={() => setEditingStudent(null)}
-          submitting={submitting}
-        />
-        {message && <p className="alert alert-success">{message}</p>}
-        {error && <p className="alert alert-error">{error}</p>}
-      </section>
-
-      <section className="card">
-        <div className="section-head">
-          <h2>Students ({students.length})</h2>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={loadStudents}>
-            Refresh
-          </button>
-        </div>
-        <StudentList
-          students={students}
-          onEdit={setEditingStudent}
-          onDelete={handleDeleteStudent}
-          loading={loading}
-        />
-      </section>
-    </main>
+    <div style={{ maxWidth: 700, margin: '2rem auto', fontFamily: 'sans-serif' }}>
+      <h1>Student Management System</h1>
+      <form onSubmit={handleSubmit} style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
+        <input placeholder="Roll No" value={form.rollNo} onChange={(e) => setForm({ ...form, rollNo: e.target.value })} required />
+        <input placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+        <input placeholder="Age" type="number" value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value })} required />
+        <input placeholder="Branch" value={form.branch} onChange={(e) => setForm({ ...form, branch: e.target.value })} required />
+        <button type="submit">Add Student</button>
+      </form>
+      {message && <p>{message}</p>}
+      <h2>Students</h2>
+      <ul>
+        {students.map((s) => (
+          <li key={s._id} style={{ marginBottom: '0.5rem' }}>
+            {s.rollNo} - {s.name} ({s.age}) - {s.branch}{' '}
+            <button onClick={() => handleDelete(s._id)}>Delete</button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
-
-export default App;

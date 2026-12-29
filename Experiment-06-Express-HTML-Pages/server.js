@@ -6,32 +6,28 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = process.env.PORT || 3000;
 const app = express();
+const PORT = process.env.PORT || 3000;
 
-async function sendHtmlPage(fileName, res) {
+async function serveHtml(fileName, res) {
   try {
     const filePath = path.join(__dirname, 'public', fileName);
-    const content = await readFile(filePath, 'utf-8');
+    const content = await readFile(filePath, 'utf8');
     res.status(200).type('html').send(content);
-  } catch (error) {
-    console.error(`Failed to read ${fileName}:`, error.message);
-    res.status(500).type('html').send('<h1>500 - Internal Server Error</h1>');
+  } catch (err) {
+    console.error(`Error reading ${fileName}:`, err.message);
+    res.status(500).send('Internal Server Error');
   }
 }
 
-app.get('/', (req, res) => sendHtmlPage('index.html', res));
-app.get('/about', (req, res) => sendHtmlPage('about.html', res));
-app.get('/contact', (req, res) => sendHtmlPage('contact.html', res));
+app.get('/', (req, res) => serveHtml('index.html', res));
+app.get('/about', (req, res) => serveHtml('about.html', res));
+app.get('/contact', (req, res) => serveHtml('contact.html', res));
 
-// Fallback for unknown routes
 app.use((req, res) => {
-  res
-    .status(404)
-    .type('html')
-    .send('<!doctype html><html><head><title>404 - Not Found</title></head><body><h1>Page not found</h1><p>Return to <a href="/">Home Page</a>.</p></body></html>');
+  res.status(404).send('Page not found');
 });
 
 app.listen(PORT, () => {
-  console.log(`Express server running at http://localhost:${PORT}`);
+  console.log(`Open http://localhost:${PORT}`);
 });

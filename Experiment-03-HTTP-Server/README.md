@@ -1,44 +1,30 @@
-# Experiment 3: Creating a Basic HTTP Server Using Node.js
+# Experiment 03: Creating a Basic HTTP Server Using Node.js
 
 ## Aim
-To create a basic HTTP server using Node.js `http.createServer()` that responds with `"Hello World"` along with appropriate response headers and HTTP status code.
-
-## Objectives
-- Explain client-server communication over HTTP.
-- Create an HTTP server using the built-in `http` module.
-- Return status code `200`, `Content-Type`, and custom response headers.
-
-## Files
-- `server.js` — Basic Node.js HTTP server listening on port `3000`.
-- `package.json` — Node.js project manifest.
+Create a basic HTTP server using `http.createServer()` that responds with `Hello World`, status code `200`, and custom response headers.
 
 ## Steps to Run
 ```bash
 cd Experiment-03-HTTP-Server
 node server.js
 ```
-Open `http://localhost:3000` in a browser or Postman, or run:
-```bash
-curl -i http://localhost:3000
-```
+Test `http://localhost:3000` with `curl` (e.g. `curl.exe -i http://localhost:3000`) or in a browser/API client to verify status `200 OK`, `Content-Type: text/plain; charset=utf-8`, and `X-Workshop: FSD-Workshop-I`.
 
-## Expected Output
-**Terminal:**
-```text
-Server running at http://localhost:3000
-```
+## Result
+Observed response from `curl.exe -i http://localhost:3000` while running `node server.js`:
 
-**Browser / Postman / `curl -i`:**
-```text
+```http
 HTTP/1.1 200 OK
 Content-Type: text/plain; charset=utf-8
 X-Workshop: FSD-Workshop-I
+Date: Sun, 27 Dec 2026 11:26:54 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
 
 Hello World
 ```
 
-## Result
-Successfully created a Node.js HTTP server returning `200 OK`, `Content-Type: text/plain; charset=utf-8`, custom header `X-Workshop: FSD-Workshop-I`, and response body `Hello World`.
+Verified status `200 OK`, `Content-Type: text/plain; charset=utf-8`, custom header `X-Workshop: FSD-Workshop-I`, and response body `Hello World`.
 
-## Screenshot
-Save the terminal and browser/Postman output screenshot as `../output/Experiment-03.png`.
+Screenshot saved to `output/Experiment-03.png`.
